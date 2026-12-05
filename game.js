@@ -270,7 +270,7 @@ function applyLanguage() {
     });
     const brandName=brand.join('');
     document.title=brandName;
-    $('versionLabel').textContent=brandName+' • 3.2';
+    $('versionLabel').textContent=brandName+' • 3.2.1';
     for(const [id,tip,en,ar] of [['rules','rulesTip','How to play','طريقة اللعب'],['editorBtn','editorTip','Question editor','محرر الأسئلة']]){
         const label=bi(en,ar);$(id).setAttribute('aria-label',label);$(tip).textContent=label;
     }
@@ -528,6 +528,11 @@ function modal(title, text, confirmText, action = null) {
 function exit(){++pendingFetch;const go=()=>{if(['board','question'].includes(screen))saveGame();active=null;show('home');};if(['board','question'].includes(screen)&&rule('confirmExit'))modal(t('exit'),t('saveExit'),t('exit'),go);else go();}
 
 $('play').onclick = () => {
+    // A stale settings script must not make the Play button fail silently.
+    if (typeof SettingsUI === 'undefined' || typeof SettingsUI.startSetup !== 'function' || typeof SettingsUI.renderSetupRules !== 'function') {
+        alert(bi('Game files are out of date. Install the matching update and reload the page.', 'ملفات اللعبة غير محدثة. ثبّت التحديث المتوافق وأعد تحميل الصفحة.'));
+        return;
+    }
     selected=new Set();powerPicks=[];pickIndex=0;SettingsUI.startSetup();
     $('timerSetting').value=String(prefs.defaultTimer);
     show('setup');
@@ -670,4 +675,4 @@ applyLanguage();
 applyPreferences();
 updateResume();
 window.addEventListener('pagehide',saveGame);
-if('serviceWorker' in navigator && location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('Offline setup failed',e));
+if('serviceWorker' in navigator && location.protocol!=='file:')navigator.serviceWorker.register('./sw.js?v=3.2.1').catch(e=>console.warn('Offline setup failed',e));

@@ -5,13 +5,13 @@ const Core = (() => {
     const modes = ['classic','quick','chaos','rapid','custom'];
     const abilities = ['double','shield','extra','second','steal','skip','hint','challenge','lock'];
     const colors = ['#4d91ff','#ff6666','#4bd69b','#ffc947','#ad83ff','#ff81c2','#38cbd6','#ff9857'];
-    const defaults = {style:'colored',width:145,gap:12,pointSize:30,questionSize:36,glow:70,focus:false,contrast:false,emoji:true,rosters:true,reduced:false,theme:'blue',tv:true,colors:[...colors],cracking:true,progress:true,turnIndicator:true,confirmExit:true,negative:false,randomStart:false,defaultTimer:30,mode:'classic',perTier:2,values:[200,400,600],abilities:false,abilityLimit:1,enabledAbilities:[...abilities],streak:false,mystery:false,final:false,individual:false,rotate:false,volume:50,sfx:false,click:true,music:false,countdown:false,correct:true,incorrect:true,victory:true,expiry:true,autoSave:true,questionHistory:true,avoidRepeats:true};
+    const defaults = {style:'colored',width:145,gap:12,pointSize:30,questionSize:36,glow:70,focus:false,contrast:false,emoji:true,rosters:true,reduced:false,theme:'blue',tv:true,colors:[...colors],cracking:true,progress:true,turnIndicator:true,confirmExit:true,negative:false,randomStart:false,defaultTimer:30,mode:'classic',perTier:2,values:[200,400,600],abilities:false,abilityLimit:1,powerCount:3,powerUses:{},units:'px',musicVolume:80,effectsVolume:80,countdownVolume:80,enabledAbilities:[...abilities],streak:false,mystery:false,final:false,individual:false,rotate:false,volume:50,sfx:false,click:true,music:false,countdown:false,correct:true,incorrect:true,victory:true,expiry:true,autoSave:true,questionHistory:true,avoidRepeats:true};
     const clone = v => JSON.parse(JSON.stringify(v));
     const clamp=(v,min,max,d)=>Number.isFinite(Number(v))?Math.min(max,Math.max(min,Number(v))):d;
     function prefs(raw={}) {
         const p=clone(defaults); if(!raw||typeof raw!=='object')return p;
         for(const k of Object.keys(p))if(typeof p[k]==='boolean'&&typeof raw[k]==='boolean')p[k]=raw[k];
-        for(const [k,lo,hi] of [['width',125,240],['gap',6,30],['pointSize',22,48],['questionSize',24,60],['glow',0,100],['volume',0,100],['perTier',1,10],['abilityLimit',1,5]])p[k]=Math.round(clamp(raw[k],lo,hi,p[k]));
+        for(const [k,lo,hi] of [['width',125,240],['gap',6,30],['pointSize',22,48],['questionSize',24,60],['glow',0,100],['volume',0,100],['perTier',1,10],['abilityLimit',1,5],['powerCount',0,9],['musicVolume',0,100],['effectsVolume',0,100],['countdownVolume',0,100]])p[k]=Math.round(clamp(raw[k],lo,hi,p[k]));
         if(['classic','colored','neon','alternating','separated'].includes(raw.style))p.style=raw.style;
         if(['blue','purple','midnight'].includes(raw.theme))p.theme=raw.theme;
         if(modes.includes(raw.mode))p.mode=raw.mode;
@@ -19,6 +19,8 @@ const Core = (() => {
         if(Array.isArray(raw.colors))p.colors=colors.map((c,i)=>/^#[0-9a-f]{6}$/i.test(raw.colors[i]||'')?raw.colors[i]:c);
         if(Array.isArray(raw.values)&&raw.values.length===3&&raw.values.every(x=>Number.isInteger(x)&&x>0&&x<=10000)&&raw.values[0]<raw.values[1]&&raw.values[1]<raw.values[2])p.values=raw.values.slice();
         if(Array.isArray(raw.enabledAbilities))p.enabledAbilities=abilities.filter(x=>raw.enabledAbilities.includes(x));
+        if(['px','percent','number'].includes(raw.units))p.units=raw.units;
+        p.powerUses=Object.fromEntries(abilities.map(k=>[k,Math.round(clamp(raw.powerUses?.[k],1,5,p.abilityLimit))]));
         return p;
     }
     function shuffle(a,rng=Math.random){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
