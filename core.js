@@ -1,0 +1,37 @@
+'use strict';
+// Shared, browser-independent game rules and validation.
+const Core = (() => {
+    const tiers = [200,400,600];
+    const modes = ['classic','quick','chaos','rapid','custom'];
+    const abilities = ['double','shield','extra','second','steal','skip','hint','challenge','lock'];
+    const colors = ['#4d91ff','#ff6666','#4bd69b','#ffc947','#ad83ff','#ff81c2','#38cbd6','#ff9857'];
+    const defaults = {style:'colored',width:145,gap:12,pointSize:30,questionSize:36,glow:70,focus:false,contrast:false,emoji:true,rosters:true,reduced:false,theme:'blue',tv:true,colors:[...colors],cracking:true,progress:true,turnIndicator:true,confirmExit:true,negative:false,randomStart:false,defaultTimer:30,mode:'classic',perTier:2,values:[200,400,600],abilities:false,abilityLimit:1,enabledAbilities:[...abilities],streak:false,mystery:false,final:false,individual:false,rotate:false,volume:50,sfx:false,click:true,music:false,countdown:false,correct:true,incorrect:true,victory:true,expiry:true,autoSave:true,questionHistory:true,avoidRepeats:true};
+    const clone = v => JSON.parse(JSON.stringify(v));
+    const clamp=(v,min,max,d)=>Number.isFinite(Number(v))?Math.min(max,Math.max(min,Number(v))):d;
+    function prefs(raw={}) {
+        const p=clone(defaults); if(!raw||typeof raw!=='object')return p;
+        for(const k of Object.keys(p))if(typeof p[k]==='boolean'&&typeof raw[k]==='boolean')p[k]=raw[k];
+        for(const [k,lo,hi] of [['width',125,240],['gap',6,30],['pointSize',22,48],['questionSize',24,60],['glow',0,100],['volume',0,100],['perTier',1,10],['abilityLimit',1,5]])p[k]=Math.round(clamp(raw[k],lo,hi,p[k]));
+        if(['classic','colored','neon','alternating','separated'].includes(raw.style))p.style=raw.style;
+        if(['blue','purple','midnight'].includes(raw.theme))p.theme=raw.theme;
+        if(modes.includes(raw.mode))p.mode=raw.mode;
+        if([0,15,30,45,60,90].includes(raw.defaultTimer))p.defaultTimer=raw.defaultTimer;
+        if(Array.isArray(raw.colors))p.colors=colors.map((c,i)=>/^#[0-9a-f]{6}$/i.test(raw.colors[i]||'')?raw.colors[i]:c);
+        if(Array.isArray(raw.values)&&raw.values.length===3&&raw.values.every(x=>Number.isInteger(x)&&x>0&&x<=10000)&&raw.values[0]<raw.values[1]&&raw.values[1]<raw.values[2])p.values=raw.values.slice();
+        if(Array.isArray(raw.enabledAbilities))p.enabledAbilities=abilities.filter(x=>raw.enabledAbilities.includes(x));
+        return p;
+    }
+    function shuffle(a,rng=Math.random){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+    function bilingual(v){return v&&typeof v.en==='string'&&v.en.trim()&&typeof v.ar==='string'&&v.ar.trim()}
+    function safeMedia(s,type){if(typeof s!=='string'||!s.trim())return false;if(/^data:/i.test(s))return new RegExp('^data:'+type+'/[a-z0-9.+-]+;base64,[a-z0-9+/=]+$','i').test(s);return /^(?:\.\/)?assets\/[a-zA-Z0-9_./% -]+$/.test(s)&&!s.includes('..')||/^https:\/\//i.test(s);}
+    function validate(data){const errors=[],warnings=[],ids=new Set(),cats=new Set(),texts=new Set();let count=0;if(!data||!Array.isArray(data.categories)){return {errors:['Missing categories array'],warnings,count};}if(!data.categories.length)errors.push('No categories');for(const c of data.categories){if(!c||typeof c.id!=='string'||!c.id.trim()||cats.has(c.id)||!bilingual(c.name)||!Array.isArray(c.questions)){errors.push('Invalid or duplicate category: '+(c?.id||'?'));continue;}cats.add(c.id);for(const q of c.questions){count++;if(!q||typeof q.id!=='string'||!q.id.trim()||ids.has(q.id)||!tiers.includes(q.points)||!bilingual(q.question)||!bilingual(q.answer)||!['text','image','audio','video'].includes(q.type)){errors.push('Invalid or duplicate question: '+(q?.id||'?'));continue;}ids.add(q.id);if(q.type!=='text'&&!safeMedia(q.media,q.type))errors.push('Invalid media: '+q.id);const key=c.id+'|'+q.question.en.trim().toLowerCase();if(texts.has(key))warnings.push('Repeated wording (may be intentional for media): '+q.id);texts.add(key);}if(!tiers.every(p=>c.questions.some(q=>q?.points===p)))warnings.push('Missing difficulty in '+c.id);}return {errors,warnings,count};}
+    function choose(c,perTier,seen=[],avoid=true,rng=Math.random){const used=new Set(seen);return tiers.flatMap(p=>{const pool=c.questions.filter(q=>q.points===p);const fresh=shuffle(pool.filter(q=>!used.has(q.id)),rng);const old=shuffle(pool.filter(q=>used.has(q.id)),rng);return (avoid?[...fresh,...old]:shuffle(pool,rng)).slice(0,perTier).map(q=>({...q,used:false}));});}
+    function numeric(q){if(Number.isFinite(q.numericAnswer))return q.numericAnswer;const s=q.answer?.en?.replaceAll(',','')||'';const m=s.match(/^\s*(-?\d+(?:\.\d+)?)\s*(billion|million|thousand)?/i);return m?Number(m[1])*({billion:1e9,million:1e6,thousand:1e3}[m[2]?.toLowerCase()]||1):null;}
+    function closest(guesses,target){if(!Number.isFinite(target))return [];let best=Infinity,w=[];guesses.forEach((v,i)=>{if(v===''||v==null||!Number.isFinite(Number(v)))return;const d=Math.abs(Number(v)-target);if(d<best){best=d;w=[i]}else if(d===best)w.push(i)});return w;}
+    function ranks(teams){return teams.map((team,i)=>({i,score:team.score})).sort((a,b)=>b.score-a.score);}
+    function get(k,fallback){try{const raw=localStorage.getItem(k);return raw===null?fallback:JSON.parse(raw)}catch{return fallback}}
+    function set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}
+    function remove(k){try{localStorage.removeItem(k)}catch{}}
+    return {tiers,modes,abilities,colors,defaults,clone,prefs,shuffle,validate,choose,numeric,closest,ranks,get,set,remove,safeMedia};
+})();
+if(typeof module!=='undefined')module.exports=Core;

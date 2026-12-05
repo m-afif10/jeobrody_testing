@@ -1,0 +1,649 @@
+
+'use strict';
+
+const $ = id => document.getElementById(id);
+
+const dictionary = {
+    en: {
+        tagline: 'Knowledge. Strategy. Bragging rights.',
+        play: 'PLAY GAME',
+        rules: 'HOW TO PLAY',
+        setup: 'Game Setup',
+        teams: 'Number of teams',
+        timer: 'Question timer',
+        continue: 'CONTINUE',
+        players: 'Player Setup',
+        player: 'Player',
+        add: 'Add player',
+        remove: 'Remove player',
+        shuffle: 'Shuffle order',
+        shuffleAll: 'SHUFFLE ALL TEAMS',
+        back: 'Back',
+        choose: 'Choose Categories',
+        randomOne: '🎲 Random Category',
+        randomAll: '🔀 Random All (6)',
+        clear: 'Clear selection',
+        search: 'Search categories…',
+        selected: 'categories selected',
+        start: 'START GAME',
+        turn: 'Current turn',
+        team: 'Team',
+        points: 'Points',
+        reveal: 'REVEAL ANSWER',
+        correct: 'Which team answered correctly?',
+        none: 'Nobody',
+        winner: 'WINNER',
+        tie: 'TIE',
+        again: 'PLAY AGAIN',
+        exit: 'Exit',
+        cancel: 'Cancel',
+        exitConfirm: 'Leave this game? Your progress will be lost.',
+        timeUp: "TIME’S UP!",
+        loadError: 'Could not load questions.json. Check the filename and file contents, then try again.',
+        empty: 'No players added',
+        instructions: 'Create teams, enter player names and select categories. Teams take turns selecting questions worth 200, 400 or 600 points. Answer aloud. Reveal the answer and select the correct team. The highest score wins. Player lists do not change the team scoring rules.',
+        close: 'Close'
+    },
+    ar: {
+        tagline: 'معرفة. استراتيجية. تحدي.',
+        play: 'ابدأ اللعب',
+        rules: 'طريقة اللعب',
+        setup: 'إعداد اللعبة',
+        teams: 'عدد الفرق',
+        timer: 'وقت السؤال',
+        continue: 'متابعة',
+        players: 'إعداد اللاعبين',
+        player: 'لاعب',
+        add: 'إضافة لاعب',
+        remove: 'حذف اللاعب',
+        shuffle: 'خلط ترتيب اللاعبين',
+        shuffleAll: 'خلط اللاعبين بين الفرق',
+        back: 'رجوع',
+        choose: 'اختر الفئات',
+        randomOne: '🎲 فئة عشوائية',
+        randomAll: '🔀 اختر ٦ فئات عشوائية',
+        clear: 'مسح الاختيار',
+        search: 'ابحث عن فئة…',
+        selected: 'فئات مختارة',
+        start: 'ابدأ التحدي',
+        turn: 'دور',
+        team: 'الفريق',
+        points: 'نقطة',
+        reveal: 'إظهار الإجابة',
+        correct: 'أي فريق أجاب بشكل صحيح؟',
+        none: 'لا أحد',
+        winner: 'الفائز',
+        tie: 'تعادل',
+        again: 'العب مجدداً',
+        exit: 'خروج',
+        cancel: 'إلغاء',
+        exitConfirm: 'هل تريد الخروج؟ سيتم فقدان تقدم اللعبة.',
+        timeUp: 'انتهى الوقت!',
+        loadError: 'تعذر تحميل ملف الأسئلة. تحقق من اسم الملف ومحتواه ثم حاول مرة أخرى.',
+        empty: 'لم تتم إضافة لاعبين',
+        instructions: 'أنشئ الفرق وأدخل أسماء اللاعبين واختر الفئات. تختار الفرق الأسئلة بالتناوب بقيمة ٢٠٠ أو ٤٠٠ أو ٦٠٠ نقطة. أجب شفهياً ثم أظهر الإجابة واختر الفريق الذي أجاب بشكل صحيح. يفوز الفريق صاحب أعلى مجموع نقاط. لا تغير قوائم اللاعبين نظام النقاط.',
+        close: 'إغلاق'
+    }
+};
+
+// Additional bilingual interface labels.
+Object.assign(dictionary.en, {"settings": "⚙ Settings", "resume": "RESUME GAME", "editor": "QUESTION EDITOR", "undo": "Undo last action", "adjust": "Adjust score", "saveExit": "Leave this game? If auto-save is on, you can resume it.", "mode": "Game mode", "classic": "Classic", "quick": "Quick Play", "chaos": "Chaos", "rapid": "Rapid Fire", "custom": "Custom", "questionsPerTier": "Questions per difficulty", "pointValues": "Point values (ascending)", "presetSave": "Save teams", "presetLoad": "Load teams", "presetSaved": "Team preset saved.", "presetMissing": "No saved teams.", "scoreAmount": "Change in points (e.g. -200 or 200)", "scoreTeam": "Select team", "wrong": "No correct answer", "abilityLimit": "Uses per ability per team", "double": "Double points", "shield": "Shield", "extra": "Extra time +15s", "second": "Second chance", "steal": "Steal", "skip": "Replace question", "hint": "Hint", "challenge": "Challenge", "lock": "Team lock", "abilityHelp": "Abilities apply to the current question. Only the host selects the winner.", "pickTeam": "Select a team number", "noReserve": "No unused replacement in this difficulty.", "noHint": "No hint available for this question.", "secondNotice": "Allow the responding team another attempt before revealing.", "memoryNotice": "Memorize the image. The question appears after five seconds.", "showImage": "Reveal image", "hideImage": "Hide image", "guess": "Enter estimates before revealing the answer", "closestWinners": "Closest team(s)", "noGuesses": "Enter at least one valid estimate first.", "mysteryBonus": "Mystery bonus: +100 for a correct answer", "streakBonus": "Streak bonus: +100", "finalRound": "Final showdown", "tieRound": "Tie-breaker", "finishTie": "Keep tie", "playTie": "Play tie-breaker", "noFinal": "No unused question available for the extra round.", "stats": "Game statistics", "correctCount": "Correct answers", "mvp": "Most valuable player", "activePlayer": "Active player", "randomPlayer": "Random player", "invalidScore": "Enter a valid whole number.", "discardSave": "Start a new game? This replaces the saved game.", "saveUnavailable": "Saved game is unavailable or incompatible.", "mediaError": "Media unavailable. Check the media file.", "storageWarning": "Browser storage unavailable or full.", "logoLabel": "Team symbol or emoji", "modeHelp": "Quick: 3 tiles per category. Rapid: 15-second questions. Chaos: mystery tiles and abilities. Custom: choose counts and values.", "replay": "Replay media", "awardPlayer": "Credit player", "nonePlayer": "No individual credit", "eligible": "Eligible teams"});
+Object.assign(dictionary.ar, {"settings": "⚙ الإعدادات", "resume": "استئناف اللعبة", "editor": "محرر الأسئلة", "undo": "تراجع عن آخر إجراء", "adjust": "تعديل النقاط", "saveExit": "هل تريد الخروج؟ إذا كان الحفظ التلقائي مفعلاً يمكنك الاستئناف.", "mode": "وضع اللعبة", "classic": "كلاسيكي", "quick": "لعب سريع", "chaos": "فوضى", "rapid": "إجابات سريعة", "custom": "مخصص", "questionsPerTier": "عدد الأسئلة لكل مستوى", "pointValues": "قيم النقاط (تصاعدياً)", "presetSave": "حفظ الفرق", "presetLoad": "تحميل الفرق", "presetSaved": "تم حفظ الفرق.", "presetMissing": "لا توجد فرق محفوظة.", "scoreAmount": "التغيير في النقاط (مثلاً -٢٠٠ أو ٢٠٠)", "scoreTeam": "اختر الفريق", "wrong": "لا توجد إجابة صحيحة", "abilityLimit": "مرات استخدام كل مساعدة لكل فريق", "double": "مضاعفة النقاط", "shield": "درع", "extra": "وقت إضافي ١٥ ثانية", "second": "فرصة ثانية", "steal": "سرقة السؤال", "skip": "استبدال السؤال", "hint": "تلميح", "challenge": "تحدي", "lock": "قفل فريق", "abilityHelp": "تطبق المساعدات على السؤال الحالي. يحدد المضيف الفائز.", "pickTeam": "اختر رقم الفريق", "noReserve": "لا يوجد سؤال بديل في هذا المستوى.", "noHint": "لا يوجد تلميح لهذا السؤال.", "secondNotice": "اسمح للفريق بمحاولة ثانية قبل إظهار الإجابة.", "memoryNotice": "احفظ الصورة. يظهر السؤال بعد خمس ثوان.", "showImage": "إظهار الصورة", "hideImage": "إخفاء الصورة", "guess": "أدخل التقديرات قبل إظهار الإجابة", "closestWinners": "أقرب الفرق", "noGuesses": "أدخل تقديراً صحيحاً واحداً على الأقل.", "mysteryBonus": "مكافأة غامضة: ١٠٠ نقطة للإجابة الصحيحة", "streakBonus": "مكافأة التتابع: ١٠٠ نقطة", "finalRound": "المواجهة النهائية", "tieRound": "كسر التعادل", "finishTie": "الإبقاء على التعادل", "playTie": "العب كسر التعادل", "noFinal": "لا يوجد سؤال غير مستخدم للجولة الإضافية.", "stats": "إحصائيات اللعبة", "correctCount": "الإجابات الصحيحة", "mvp": "أفضل لاعب", "activePlayer": "اللاعب الحالي", "randomPlayer": "لاعب عشوائي", "invalidScore": "أدخل رقماً صحيحاً.", "discardSave": "بدء لعبة جديدة؟ سيحل هذا محل اللعبة المحفوظة.", "saveUnavailable": "اللعبة المحفوظة غير متاحة أو غير متوافقة.", "mediaError": "الوسائط غير متاحة. تحقق من الملف.", "storageWarning": "مساحة التخزين غير متاحة أو ممتلئة.", "logoLabel": "رمز الفريق", "modeHelp": "سريع: ٣ أسئلة لكل فئة. إجابات سريعة: ١٥ ثانية. فوضى: مساعدات ومكافآت. مخصص: اختر العدد والقيم.", "replay": "إعادة الوسائط", "awardPlayer": "احتساب للاعب", "nonePlayer": "بدون احتساب فردي", "eligible": "الفرق المؤهلة"});
+
+const colors = [
+    '#4d91ff',
+    '#ff6666',
+    '#4bd69b',
+    '#ffc947',
+    '#ad83ff',
+    '#ff81c2',
+    '#38cbd6',
+    '#ff9857'
+];
+
+let language = 'en';
+
+try {
+    if (localStorage.getItem('jeoBROdey-language') === 'ar')
+        language = 'ar';
+} catch (e) {}
+
+const t = k => dictionary[language][k] || k;
+
+const localized = v =>
+    typeof v === 'string' ? v : v?.[language] || v?.en || '';
+
+let teams = Array.from({length: 2}, () => ({
+    name: '',
+    players: [''],
+    score: 0
+}));
+
+let bank = [];
+let fullBank = null;
+let selected = new Set();
+let gameCategories = [];
+let turn = 0;
+let active = null;
+let screen = 'home';
+let timerSeconds = 30;
+let interval = null;
+let remaining = 100;
+let modalAction = null;
+let loading = false;
+
+// Game state and persistent settings (v3 storage keys are independent of v1).
+const KEYS={prefs:'jeoBROdey-prefs-v3',save:'jeoBROdey-game-v3',history:'jeoBROdey-history-v3',seen:'jeoBROdey-seen-v3',preset:'jeoBROdey-preset-v3'};
+let prefs=Core.prefs(Core.get(KEYS.prefs,{}));
+let gameRules=Core.clone(prefs), undoStack=[], roundKind='normal', extraCategory=null, finalDone=false, tieDone=false, currentId='', startedAt=0, historySaved=false, memoryTimeout=null, lastSecond=null, lastStatus='', gameSeq=0;
+let memoryUntil=0, pendingFetch=0, animatedScore=-1, introduceBoard=false, celebrationTimer=null;
+let savedWarning=false;
+function saveLocal(k,v){if(!Core.set(k,v)&&!savedWarning){savedWarning=true;console.warn(t('storageWarning'));}}
+function readArray(k){const a=Core.get(k,[]);return Array.isArray(a)?a:[];}
+function labelCategory(c){return `${prefs.emoji?c.icon||'':''} ${localized(c.name)}`.trim();}
+function actualValue(q){return q.value??q.points;}
+function gameCount(){return gameRules.mode==='quick'?1:gameRules.mode==='custom'?gameRules.perTier:2;}
+function liveCount(){return prefs.mode==='quick'?1:prefs.mode==='custom'?prefs.perTier:2;}
+function inGame(){return ['board','question','results'].includes(screen)&&gameCategories.length>0;}
+function rule(k){return inGame()?gameRules[k]:prefs[k];}
+function settingsSave(){saveLocal(KEYS.prefs,prefs);}
+function newStats(team){team.stats={correct:0,wrong:0,streak:0,playerIndex:0,players:namedPlayers(team).map(name=>({name,score:0,correct:0}))};team.uses=Object.fromEntries(Core.abilities.map(k=>[k,gameRules.abilityLimit]));}
+function initTeam(t){return {name:String(t.name||'').slice(0,40),players:Array.isArray(t.players)?t.players.filter(p=>typeof p==='string').map(p=>p.slice(0,40)).slice(0,200):[],logo:String(t.logo||'').slice(0,12),score:0};}
+function playerName(i){const list=teams[i].stats?.players||[];return list.length?list[teams[i].stats.playerIndex%list.length]?.name:'';}
+function applyPreferences(){
+ const r=document.documentElement,b=document.body;
+ for(const [k,v] of Object.entries({width:prefs.width+'px',gap:prefs.gap+'px',point:prefs.pointSize+'px',question:prefs.questionSize+'px',glow:String(prefs.glow/100)}))r.style.setProperty('--user-'+k,v);
+ for(const [k,v] of Object.entries({style:prefs.style,focus:prefs.focus,contrast:prefs.contrast,reduced:prefs.reduced,rosters:prefs.rosters,turn:prefs.turnIndicator,theme:prefs.theme,tv:prefs.tv}))b.dataset[k]=String(v);
+ prefs.colors.forEach((v,i)=>colors[i]=v);GameAudio.configure(prefs);$('questionMedia').querySelectorAll('audio,video').forEach(m=>{try{m.volume=prefs.volume/100}catch{}});settingsSave();
+}
+function refreshUI(){applyPreferences();if(screen==='setup')renderSetup();if(screen==='players')renderPlayers();if(screen==='categories')renderCategories();if(screen==='board')renderBoard();if(screen==='question'&&active){renderQuestionText();paintTimer(remaining);if(active.revealed)renderAwards();else renderAbilities();}if(screen==='results')renderResults();updateResume();}
+function updateResume(){const x=Core.get(KEYS.save,null);$('resume').hidden=!x||x.version!==3;}
+function clearMemory(){clearTimeout(memoryTimeout);memoryTimeout=null;memoryUntil=0;}
+function safeTime(){if(!active||!timerSeconds)return 0;if(active.revealed)return active.frozenMs||0;if(active.memoryPending)return active.total||timerSeconds*1000;return Math.max(0,active.deadline-Date.now());}
+function snapshot(){return {version:3,id:currentId,startedAt,teams:Core.clone(teams),rules:Core.clone(gameRules),turn,timerSeconds,roundKind,finalDone,tieDone,remaining,screen:screen==='question'?'question':'board',categories:gameCategories.map(c=>({id:c.id,questions:c.questions.map(q=>({id:q.id,used:!!q.used,value:actualValue(q),mystery:!!q.mystery}))})),extra:extraCategory?{id:extraCategory.id,questions:extraCategory.questions.map(q=>({id:q.id,used:!!q.used,value:actualValue(q)}))}:null,active:active?{category:active.category.id,id:active.question.id,revealed:active.revealed,ms:safeTime(),total:active.total||timerSeconds*1000,flags:Core.clone(active.flags||{}),guesses:Core.clone(active.guesses||[]),memoryDone:!active.memoryPending,credits:Core.clone(active.credits||{})}:null};}
+function saveGame(){if(!prefs.autoSave||!['board','question'].includes(screen)||!gameCategories.length)return;saveLocal(KEYS.save,snapshot());updateResume();}
+function recordSeen(id){if(!prefs.questionHistory)return;const a=readArray(KEYS.seen).filter(x=>typeof x==='string');if(!a.includes(id))saveLocal(KEYS.seen,[...a,id]);}
+function rememberUndo(){undoStack.push(snapshot());if(undoStack.length>20)undoStack.shift();}
+function gameBankQuestion(c,id){return c.questions.find(q=>q.id===id);}
+function hydrateCategory(item){const original=bank.find(c=>c.id===item.id);if(!original||!Array.isArray(item.questions)||!item.questions.length)throw Error('Unknown saved category');return {...original,questions:item.questions.map(ref=>{const q=gameBankQuestion(original,ref.id);if(!q)throw Error('Unknown question');if(!ref||!Number.isInteger(ref.value)||ref.value<1||ref.value>10000)throw Error('Invalid saved points');return {...q,used:!!ref.used,value:ref.value,mystery:!!ref.mystery}})};}
+function restoreState(s){
+ if(!s||s.version!==3||!Array.isArray(s.teams)||s.teams.length<2||s.teams.length>8||!Array.isArray(s.categories)||!s.categories.length||!Number.isInteger(s.turn)||s.turn<0||s.turn>=s.teams.length||![0,15,30,45,60,90].includes(s.timerSeconds))throw Error('Invalid save');
+ if(s.categories.length>500||s.categories.some(c=>!c||typeof c.id!=='string'||!Array.isArray(c.questions)||c.questions.length>30)||new Set(s.categories.map(c=>c.id)).size!==s.categories.length)throw Error('Invalid saved board');
+ if(s.active){const a=s.active;if(typeof a.id!=='string'||typeof a.category!=='string'||typeof a.revealed!=='boolean'||!Number.isFinite(a.ms)||a.ms<0||a.ms>180000||!Number.isFinite(a.total)||a.total<0||a.total>180000||a.guesses&&!Array.isArray(a.guesses)||a.guesses?.length>8)throw Error('Invalid saved question');if(a.flags&&(!['object'].includes(typeof a.flags)||Array.isArray(a.flags)||Object.keys(a.flags).some(k=>!Core.abilities.includes(k))||['challenge','steal','lock'].some(k=>a.flags[k]!==undefined&&(!Number.isInteger(a.flags[k])||a.flags[k]<0||a.flags[k]>=s.teams.length))))throw Error('Invalid saved ability');if(a.credits&&typeof a.credits!=='object')throw Error('Invalid player credit');}
+ const rebuilt=s.categories.map(hydrateCategory), extra=s.extra?hydrateCategory(s.extra):null;
+ const nextTeams=s.teams.map(x=>{if(!x||typeof x.name!=='string'||!Array.isArray(x.players)||!x.players.every(p=>typeof p==='string')||!Number.isFinite(x.score))throw Error('Invalid team');return Core.clone(x)});
+ let cat=null,q=null;if(s.active){cat=(s.roundKind!=='normal'&&extra&&extra.id===s.active.category?extra:rebuilt.find(c=>c.id===s.active.category));q=cat?.questions.find(x=>x.id===s.active.id);if(!q||q.used)throw Error('Invalid active question');}
+ stopTimer();clearMemory();teams=nextTeams;gameRules=Core.prefs(s.rules);teams.forEach(team=>{if(!team.stats||!Array.isArray(team.stats.players)||!team.stats.players.every(p=>p&&typeof p.name==='string'&&Number.isFinite(p.score)&&Number.isFinite(p.correct))||!['correct','wrong','streak','playerIndex'].every(k=>Number.isSafeInteger(team.stats[k])&&team.stats[k]>=0)||!team.uses||!Core.abilities.every(k=>Number.isInteger(team.uses[k])&&team.uses[k]>=0))newStats(team)});gameCategories=rebuilt;extraCategory=extra;turn=s.turn;timerSeconds=s.timerSeconds;roundKind=['normal','final','tie'].includes(s.roundKind)?s.roundKind:'normal';finalDone=!!s.finalDone;tieDone=!!s.tieDone;currentId=String(s.id||Date.now());startedAt=Number(s.startedAt)||Date.now();historySaved=false;active=null;
+ selected=new Set(gameCategories.map(c=>c.id));
+ if(s.active&&q){openQuestion(cat,q,s.active);}else{show('board');renderBoard();}saveGame();
+}
+async function resumeGame(){try{const data=Core.get(KEYS.save,null);await fetchBank();undoStack=[];restoreState(data);}catch(e){console.error(e);alert(t('saveUnavailable'));}}
+function undoAction(){if(!undoStack.length)return;const old=undoStack.pop();if(historySaved){saveLocal(KEYS.history,readArray(KEYS.history).filter(x=>x?.id!==currentId));historySaved=false;}try{restoreState(old)}catch(e){console.error(e);alert(t('saveUnavailable'));}}
+function adjustScore(i){const raw=prompt(t('scoreAmount'),'200');if(raw===null)return;const n=Number(raw);if(!Number.isSafeInteger(n)||!raw.trim()||Math.abs(n)>100000){alert(t('invalidScore'));return;}rememberUndo();teams[i].score+=n;animatedScore=i;renderBoard();saveGame();}
+async function fetchBank(){if(bank.length)return bank;const resp=await fetch('./questions.json',{cache:'no-cache'});if(!resp.ok)throw Error('HTTP '+resp.status);const data=await resp.json();const check=Core.validate(data);if(check.errors.length)throw Error(check.errors[0]);fullBank=data;bank=data.categories.filter(validCategory);if(!bank.length)throw Error('No playable categories');return bank;}
+function eligibleTeams(){if(roundKind==='tie'){const top=Core.ranks(teams)[0].score;return teams.map((x,i)=>i).filter(i=>teams[i].score===top);}if(active?.flags?.steal!==undefined)return [active.flags.steal].filter(i=>i!==active.flags.lock);if(active?.flags?.challenge!==undefined)return [active.flags.challenge].filter(i=>i!==active.flags.lock);return teams.map((_,i)=>i).filter(i=>i!==active?.flags?.lock);}
+function respondingTeam(){return active?.flags?.challenge??turn;}
+function pickTeam(exclude=[]){const options=teams.map((_,i)=>i).filter(i=>!exclude.includes(i));const input=prompt(t('pickTeam')+'\n'+options.map(i=>`${i+1}. ${teamName(i)}`).join('\n'));if(input===null)return null;const i=Number(input)-1;return Number.isInteger(i)&&options.includes(i)?i:null;}
+function stealCandidates(){return teams.map((_,i)=>i).filter(i=>i!==turn&&i!==active?.flags?.lock&&(teams[i].uses?.steal||0)>0);}
+function questionHint(q){const explicit=localized(q.hint).trim();if(explicit)return explicit;const a=localized(q.answer).trim();if(!a||/^(true|false|yes|no|صح|خطأ|نعم|لا)\b/i.test(a)||['true_false','closest','price'].includes(active?.category?.id)||a.length<4||!/^\p{L}/u.test(a))return '';return language==='ar'?`تبدأ الإجابة بالحرف «${Array.from(a)[0]}».`:`The answer starts with “${Array.from(a)[0]}”.`;}
+function canAbility(k){if(!active||active.revealed||active.memoryPending||roundKind!=='normal'||!gameRules.abilities||!gameRules.enabledAbilities.includes(k)||active.flags[k]!==undefined)return false;const f=active.flags;if(k==='steal')return f.challenge===undefined&&f.double===undefined&&stealCandidates().length>0;if(!teams[turn].uses?.[k])return false;if(k==='extra'&&!timerSeconds)return false;if(k==='hint'&&!questionHint(active.question))return false;if(k==='skip')return !Object.keys(f).length&&!!replacementPool().length;if(k==='challenge')return f.steal===undefined&&f.double===undefined&&teams.some((_,i)=>i!==turn&&i!==f.lock);if(k==='lock')return teams.some((_,i)=>i!==turn&&i!==f.challenge&&i!==f.steal);if(k==='double')return f.challenge===undefined&&f.steal===undefined;return true;}
+function replacementPool(){if(!active)return [];const original=bank.find(c=>c.id===active.category.id);const ids=new Set(gameCategories.flatMap(c=>c.questions.map(q=>q.id)));return (original?.questions||[]).filter(q=>q.points===active.question.points&&!ids.has(q.id));}
+function useAbility(k){if(!canAbility(k))return;const f=active.flags;let target=null;if(['challenge','lock','steal'].includes(k)){const excludes=[turn];if(k==='lock'){if(f.challenge!==undefined)excludes.push(f.challenge);if(f.steal!==undefined)excludes.push(f.steal);}if(k==='challenge'&&f.lock!==undefined)excludes.push(f.lock);if(k==='steal')teams.forEach((_,i)=>{if(!stealCandidates().includes(i))excludes.push(i)});target=pickTeam(excludes);if(target===null)return;}
+ const owner=k==='steal'?target:turn;teams[owner].uses[k]--;f[k]=target??true;
+ if(k==='extra'||k==='second'){if(timerSeconds){const left=safeTime(),more=k==='extra'?15000:10000;active.total+=more;startTimer(left+more);}if(k==='second')$('questionNotice').textContent=t('secondNotice');}
+ if(k==='hint')$('questionNotice').textContent=questionHint(active.question);
+ if(k==='skip'){const old=active.question,c=active.category;const fresh=Core.choose({questions:replacementPool()},1,readArray(KEYS.seen),true)[0];if(!fresh)return;const pos=c.questions.indexOf(old);const q={...fresh,value:actualValue(old),mystery:old.mystery};recordSeen(old.id);c.questions[pos]=q;openQuestion(c,q,{flags:{skip:true},memoryDone:false});return;}
+ if(k==='challenge'||k==='steal'||k==='lock')$('questionNotice').textContent=`${t(k)}: ${teamName(target)}`;
+ renderAbilities();renderGuesses();paintTimer(remaining);saveGame();
+}
+function renderAbilities(){const root=$('abilityActions');root.replaceChildren();if(!active||active.revealed||roundKind!=='normal'||!gameRules.abilities)return;for(const k of gameRules.enabledAbilities){const b=button(`${t(k)} (${k==='steal'?stealCandidates().length:teams[turn].uses?.[k]||0})`,()=>useAbility(k));b.disabled=!canAbility(k);root.append(b);}root.title=t('abilityHelp');}
+function isEstimate(){return !!active&&(['closest','price'].includes(active.category.id)||active.question.mechanic==='closest')&&Core.numeric(active.question)!==null&&roundKind!=='tie';}
+function renderGuesses(){const root=$('guessInputs');root.replaceChildren();if(!isEstimate()||active.revealed)return;root.append(el('p','',t('guess')));eligibleTeams().forEach(i=>{const row=el('div','guess-row');const label=el('label','',teamName(i));const input=el('input');input.type='number';input.step='any';input.id='guess-'+i;label.htmlFor=input.id;input.value=active.guesses[i]??'';input.oninput=()=>{active.guesses[i]=input.value;saveGame()};row.append(label,input);root.append(row)});}
+function launchExtra(kind){const ids=new Set(gameCategories.flatMap(c=>c.questions.map(q=>q.id)));if(extraCategory)extraCategory.questions.forEach(q=>ids.add(q.id));const pool=bank.flatMap(c=>c.questions.filter(q=>!ids.has(q.id)&&q.type==='text'&&!['closest','price'].includes(c.id)).map(q=>({c,q})));if(!pool.length){alert(t('noFinal'));finishGame();return;}const fresh=pool.filter(x=>!readArray(KEYS.seen).includes(x.q.id));const options=fresh.length?fresh:pool;const hard=options.filter(x=>x.q.points===600);const {c,q}=shuffle(hard.length?hard:options)[0];roundKind=kind;if(kind==='final')finalDone=true;else tieDone=true;const value=kind==='tie'?1:gameRules.values[2];extraCategory={...c,questions:[{...q,used:false,value}]};openQuestion(extraCategory,extraCategory.questions[0]);}
+function celebrate(){clearTimeout(celebrationTimer);document.querySelector('.confetti-layer')?.remove();if(prefs.reduced||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const layer=el('div','confetti-layer');layer.setAttribute('aria-hidden','true');for(let i=0;i<36;i++){const bit=el('i');bit.style.left=(i*37%100)+'%';bit.style.setProperty('--confetti-color',['#ffd447','#ff7799','#40b1ff','#39ff88'][i%4]);bit.style.animationDelay=(i%9)*.07+'s';bit.style.setProperty('--drift',((i*23)%110-55)+'px');layer.append(bit)}document.body.append(layer);celebrationTimer=setTimeout(()=>layer.remove(),2200);}
+function finishGame(){active=null;show('results');renderResults();celebrate();GameAudio.cue('victory');Core.remove(KEYS.save);updateResume();if(!historySaved){const entry={id:currentId,date:new Date().toISOString(),mode:gameRules.mode,teams:teams.map((x,i)=>({name:teamName(i),score:x.score,correct:x.stats?.correct||0,players:(x.stats?.players||[]).map(p=>({name:p.name,score:p.score,correct:p.correct}))}))};saveLocal(KEYS.history,[entry,...readArray(KEYS.history).filter(x=>x?.id!==currentId)].slice(0,100));historySaved=true;}}
+function endRound(){if(roundKind==='normal'&&gameRules.final&&!finalDone){launchExtra('final');return;}finishGame();}
+
+function el(tag, cls, text) {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined) node.textContent = text;
+    return node;
+}
+
+function button(text, fn, cls) {
+    const b = el('button', cls, text);
+    b.type = 'button';
+    b.onclick = fn;
+    return b;
+}
+
+function teamName(i) {
+    return teams[i].name.trim() || `${t('team')} ${i + 1}`;
+}
+
+function namedPlayers(team) {
+    return team.players.map(p => p.trim()).filter(Boolean);
+}
+
+function shuffle(a) {
+    const b = [...a];
+    for (let i = b.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [b[i], b[j]] = [b[j], b[i]];
+    }
+    return b;
+}
+
+function stopTimer() {
+    clearInterval(interval);
+    interval = null;
+}
+
+function stopMedia() {
+    $('questionMedia').querySelectorAll('audio,video')
+        .forEach(m => m.pause());
+}
+
+function show(id) {
+ if(id!=='question'){stopTimer();stopMedia();clearMemory();$('questionMedia').replaceChildren();GameAudio.silence(false);}
+ document.querySelectorAll('.screen').forEach(s=>s.hidden=s.id!==id);screen=id;$('exit').hidden=id==='home';if(id==='home')updateResume();if(id!=='results'){clearTimeout(celebrationTimer);document.querySelector('.confetti-layer')?.remove();}window.scrollTo(0,0);
+}
+
+function applyLanguage() {
+    document.documentElement.lang = language;
+    document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
+
+    document.querySelectorAll('[data-t]').forEach(n => {
+        n.textContent = t(n.dataset.t);
+    });
+
+    $('language').textContent =
+        language === 'ar' ? 'English' : 'العربية';
+
+    $('search').placeholder = t('search');
+    if(typeof refreshSettingsLanguage==='function')refreshSettingsLanguage();
+
+    if (screen === 'setup') renderSetup();
+    if (screen === 'players') renderPlayers();
+    if (screen === 'categories') renderCategories();
+    if (screen === 'board') renderBoard();
+
+    if (screen === 'question' && active) {
+        renderQuestionText();
+        if (active.revealed) renderAwards();
+        else {renderAbilities();renderGuesses();}
+        paintTimer(remaining);
+    }
+
+    if (screen === 'results') renderResults();
+}
+
+function renderSetup() {
+    $('count').textContent = teams.length;
+    $('minus').disabled = teams.length <= 2;
+    $('plus').disabled = teams.length >= 8;
+
+    $('teamInputs').replaceChildren();
+
+    teams.forEach((team, i) => {
+        const input = el('input');
+        input.value = team.name;
+        input.placeholder = `${t('team')} ${i + 1}`;
+        input.setAttribute('aria-label', input.placeholder);
+        input.maxLength = 40;
+        input.style.borderColor = colors[i];
+        input.oninput = () => team.name = input.value;
+
+        const logo=el('input');logo.value=team.logo||'';logo.placeholder=t('logoLabel');logo.maxLength=12;logo.setAttribute('aria-label',`${teamName(i)} — ${t('logoLabel')}`);logo.oninput=()=>team.logo=logo.value;
+        $('teamInputs').append(input,logo);
+    });
+    const m=$('modeSetup');m.replaceChildren(el('label','',t('mode')));const sel=el('select');sel.setAttribute('aria-label',t('mode'));Core.modes.forEach(k=>{const o=el('option','',t(k));o.value=k;sel.append(o)});sel.value=prefs.mode;sel.onchange=()=>{prefs.mode=sel.value;settingsSave();renderSetup()};m.append(sel,el('small','',t('modeHelp')));
+    if(prefs.mode==='custom'){const n=el('input');n.type='number';n.min=1;n.max=10;n.value=prefs.perTier;n.setAttribute('aria-label',t('questionsPerTier'));n.onchange=()=>{prefs.perTier=Math.min(10,Math.max(1,Math.round(Number(n.value)||2)));n.value=prefs.perTier;settingsSave()};m.append(el('label','',t('questionsPerTier')),n);}
+    $('presetControls').replaceChildren(button(t('presetSave'),()=>{saveLocal(KEYS.preset,teams.map(initTeam));alert(t('presetSaved'))}),button(t('presetLoad'),()=>{const x=Core.get(KEYS.preset,null);if(!Array.isArray(x)||x.length<2||x.length>8){alert(t('presetMissing'));return;}if(!x.every(v=>v&&typeof v==='object')){alert(t('presetMissing'));return;}teams=x.map(initTeam);renderSetup()}));
+}
+
+function renderPlayers() {
+    const root = $('playerInputs');
+    root.replaceChildren();
+
+    teams.forEach((team, i) => {
+        const box = el('div', 'player-team');
+        box.style.setProperty('--team-color', colors[i]);
+
+        const heading = el('h2', '', teamName(i));
+        const count = el(
+            'p',
+            '',
+            `${namedPlayers(team).length} · ${t('players')}`
+        );
+
+        box.append(heading, count);
+
+        team.players.forEach((p, j) => {
+            const row = el('div', 'player-row');
+            const input = el('input');
+
+            input.value = p;
+            input.placeholder = `${t('player')} ${j + 1}`;
+            input.setAttribute(
+                'aria-label',
+                `${teamName(i)} — ${input.placeholder}`
+            );
+
+            input.maxLength = 40;
+
+            input.oninput = () => {
+                team.players[j] = input.value;
+                count.textContent =
+                    `${namedPlayers(team).length} · ${t('players')}`;
+            };
+
+            const remove = button('×', () => {
+                team.players.splice(j, 1);
+                renderPlayers();
+            }, 'red');
+
+            remove.setAttribute('aria-label', t('remove'));
+
+            row.append(
+                el('strong', '', j + 1),
+                input,
+                remove
+            );
+
+            box.append(row);
+        });
+
+        const actions = el('div', 'player-actions');
+
+        actions.append(
+            button(`+ ${t('add')}`, () => {
+                team.players.push('');
+                renderPlayers();
+
+                const fresh =
+                    root.children[i].querySelectorAll('input');
+
+                fresh[fresh.length - 1]?.focus();
+            }),
+
+            button(`🔀 ${t('shuffle')}`, () => {
+                team.players = shuffle(team.players);
+                renderPlayers();
+            })
+        );
+
+        box.append(actions);
+        root.append(box);
+    });
+}
+
+function shuffleTeams() {
+    const all = shuffle(teams.flatMap(namedPlayers));
+
+    if (!all.length) return;
+
+    teams.forEach(team => team.players = []);
+
+    all.forEach((p, i) => {
+        teams[i % teams.length].players.push(p);
+    });
+
+    renderPlayers();
+}
+
+function validCategory(c){return c&&typeof c.id==='string'&&Array.isArray(c.questions)&&Core.tiers.every(p=>c.questions.some(q=>q.points===p&&q.question&&q.answer));}
+
+async function loadCategories(){if(loading)return;loading=true;$('toCategories').disabled=true;const token=++pendingFetch;try{await fetchBank();if(token!==pendingFetch||screen!=='players')return;selected=new Set([...selected].filter(id=>bank.some(c=>c.id===id)));$('loadError').textContent='';show('categories');renderCategories();}catch(e){console.error(e);alert(t('loadError'));}finally{loading=false;$('toCategories').disabled=false;}}
+
+function renderCategories() {
+    const root = $('categoryGrid');
+    root.replaceChildren();
+
+    const query =
+        $('search').value.trim().toLowerCase();
+
+    bank.filter(c =>
+        !query ||
+        [
+            localized(c.name),
+            c.name?.en,
+            c.name?.ar
+        ].some(n =>
+            String(n || '').toLowerCase().includes(query)
+        )
+    ).forEach(c => {
+        const b = button('', () => {
+            if (selected.has(c.id))
+                selected.delete(c.id);
+            else
+                selected.add(c.id);
+
+            renderCategories();
+
+        }, 'category-card' +
+            (selected.has(c.id) ? ' selected' : '')
+        );
+
+        b.setAttribute(
+            'aria-pressed',
+            String(selected.has(c.id))
+        );
+
+        b.append(
+            el('span', 'category-icon', prefs.emoji ? c.icon || '❓' : ''),
+            el('span', '', localized(c.name))
+        );
+
+        root.append(b);
+    });
+
+    $('categoryCount').textContent =
+        `${selected.size} ${t('selected')} · ${bank.filter(c=>selected.has(c.id)).reduce((n,c)=>n+Core.tiers.reduce((sum,p)=>sum+Math.min(liveCount(),c.questions.filter(q=>q.points===p).length),0),0)} ${language === 'ar' ? 'سؤال' : 'questions'}`;
+
+    $('start').disabled = !selected.size;
+    $('randomOne').disabled = selected.size >= bank.length;
+    $('randomAll').disabled = !bank.length;
+}
+
+function startGame(){if(!selected.size)return;if(Core.get(KEYS.save,null)&&!confirm(t('discardSave')))return;gameRules=Core.clone(prefs);if(gameRules.mode==='chaos'){gameRules.abilities=true;gameRules.mystery=true;gameRules.streak=true;}if(gameRules.mode==='rapid')timerSeconds=15;else timerSeconds=Number($('timerSetting').value);teams=teams.map(initTeam);teams.forEach(newStats);turn=gameRules.randomStart?Math.floor(Math.random()*teams.length):0;active=null;undoStack=[];roundKind='normal';extraCategory=null;finalDone=false;tieDone=false;currentId=String(Date.now())+'-'+(++gameSeq);startedAt=Date.now();historySaved=false;const seen=readArray(KEYS.seen);gameCategories=bank.filter(c=>selected.has(c.id)).map(c=>({...c,questions:Core.choose(c,gameCount(),seen,gameRules.questionHistory&&gameRules.avoidRepeats).map(q=>({...q,value:gameRules.mode==='custom'?gameRules.values[Core.tiers.indexOf(q.points)]:q.points,mystery:gameRules.mystery&&Math.random()<.15}))}));if(!gameCategories.length)return;Core.remove(KEYS.save);introduceBoard=true;show('board');renderBoard();saveGame();}
+
+function scoreCard(i){const unit=el('div','score-unit');const card=el('div','team-card'+(i===turn?' current':''));card.style.setProperty('--team-color',colors[i]);card.append(el('strong','',`${teams[i].logo||''} ${teamName(i)}`.trim()),el('span','team-score'+(animatedScore===i?' score-changed':''),teams[i].score));if((gameRules.rotate||teams[i].stats?.randomPicked)&&playerName(i))card.append(el('small','',`${t('activePlayer')}: ${playerName(i)}`));card.append(button('±',()=>adjustScore(i),'score-adjust'));unit.append(card);return unit;}
+
+function roster(i){const box=el('div','roster');box.style.setProperty('--team-color',colors[i]);box.append(el('h3','',language==='ar'?'اللاعبون':'Players'));const list=el('ol');const names=teams[i].stats?.players||namedPlayers(teams[i]).map(name=>({name}));if(names.length){names.forEach((p,j)=>{const li=el('li','',p.name+(gameRules.individual?` · ${p.score||0} ${t('points')}`:''));if((gameRules.rotate||teams[i].stats?.randomPicked)&&j===teams[i].stats?.playerIndex)li.classList.add('active-player');list.append(li)});box.append(list,button(t('randomPlayer'),()=>{rememberUndo();teams[i].stats.playerIndex=Math.floor(Math.random()*names.length);teams[i].stats.randomPicked=true;renderBoard();saveGame()}));}else box.append(el('small','',t('empty')));return box;}
+
+function metalNumber(value, cracked = false) {
+    const outer = el('span', 'metal-number');
+
+    outer.append(el('span', 'metal-ink', value));
+
+    if (cracked) {
+        const cracks = el('span', 'cracks', value);
+        cracks.setAttribute('aria-hidden', 'true');
+        outer.append(cracks);
+    }
+
+    return outer;
+}
+
+function renderBoard(){const score=$('scoreboard');score.replaceChildren();score.classList.toggle('two-teams',teams.length===2&&prefs.rosters);if(teams.length===2&&prefs.rosters)score.append(roster(0),scoreCard(0),scoreCard(1),roster(1));else teams.forEach((_,i)=>{const unit=scoreCard(i);if(prefs.rosters)unit.append(roster(i));score.append(unit)});$('currentTurn').replaceChildren(document.createTextNode(t('turn')+': '),el('span','current-team-name',teamName(turn)));const undo=button(t('undo'),undoAction);undo.disabled=!undoStack.length;$('boardActions').replaceChildren(undo);const root=$('gameBoard');root.replaceChildren();root.style.setProperty('--columns',gameCategories.length);const maxRows=Core.tiers.reduce((sum,p)=>sum+Math.max(...gameCategories.map(c=>c.questions.filter(q=>q.points===p).length)),0);root.style.setProperty('--rows',maxRows);const palette=['#ed9349','#40b1ff','#b784ff','#43d8a0','#f6769b','#26d8db','#f1d34b','#e96767','#92a7cf','#cc99ee','#9bcf66','#e99ac3'];gameCategories.forEach((c,i)=>{const col=el('div','board-column');col.style.setProperty('--column-color',palette[i%palette.length]);if(introduceBoard&&!prefs.reduced){col.classList.add('category-intro');col.style.animationDelay=Math.min(i,12)*45+'ms';}col.append(el('div','board-heading',labelCategory(c)));for(const p of Core.tiers){const group=c.questions.filter(q=>q.points===p);const rows=Math.max(...gameCategories.map(x=>x.questions.filter(q=>q.points===p).length));for(let n=0;n<rows;n++){const q=group[n];if(!q){const blank=el('div','point-tile blank');blank.setAttribute('aria-hidden','true');col.append(blank);continue;}const b=button('',()=>openQuestion(c,q),'point-tile tier-'+q.points+(q.used?' used':''));b.disabled=q.used;b.setAttribute('aria-label',`${localized(c.name)} ${actualValue(q)}`);b.append(q.used?document.createTextNode('✓'):metalNumber(actualValue(q)));col.append(b);}}root.append(col);});introduceBoard=false;animatedScore=-1;}
+
+function openQuestion(c,q,resume=null){if(q.used)return;clearMemory();active={category:c,question:q,revealed:!!resume?.revealed,deadline:0,total:resume?.total||timerSeconds*1000,flags:resume?.flags||{},guesses:resume?.guesses||[],credits:resume?.credits||{},frozenMs:resume?.ms||0,memoryPending:c.id==='memory'&&q.type==='image'&&!resume?.memoryDone&&!resume?.revealed};remaining=100;lastSecond=null;show('question');$('answerArea').hidden=!active.revealed;$('reveal').hidden=active.revealed;$('questionNotice').textContent=q.mystery?t('mysteryBonus'):roundKind==='final'?t('finalRound'):roundKind==='tie'?t('tieRound'):'';$('questionPoints').className='tier-'+q.points;$('pointValue').replaceChildren(metalNumber(actualValue(q),true));renderQuestionText();renderMedia(q);renderGuesses();renderAbilities();if(active.revealed){if(c.id==='memory')$('questionMedia').hidden=true;GameAudio.silence(false);remaining=timerSeconds?Math.min(100,(resume?.ms||0)/Math.max(1,active.total)*100):100;paintTimer(remaining);renderAwards();}else if(c.id==='memory'&&q.type==='image'&&!resume?.memoryDone){const img=$('questionMedia').querySelector('img');const begin=()=>{if(!active||active.question!==q||active.revealed)return;memoryUntil=Date.now()+5000;active.memoryPending=true;renderAbilities();paintTimer(100);$('timerTrack').hidden=true;$('questionText').textContent=t('memoryNotice');$('reveal').disabled=true;memoryTimeout=setTimeout(()=>{if(active?.question!==q)return;memoryUntil=0;active.memoryPending=false;$('questionMedia').hidden=true;$('reveal').disabled=false;renderQuestionText();startTimer(resume?.memoryDone?resume?.ms:undefined);renderAbilities();saveGame()},5000);};if(img&&!img.complete){paintTimer(100);$('timerTrack').hidden=true;$('reveal').disabled=true;$('questionText').textContent=t('memoryNotice');img.addEventListener('load',begin,{once:true});img.addEventListener('error',()=>{if(active?.question===q){active.memoryPending=false;$('reveal').disabled=false;renderQuestionText();startTimer();renderAbilities();saveGame()}},{once:true});}else begin();}else{if(c.id==='memory'&&resume?.memoryDone)$('questionMedia').hidden=true;startTimer(resume?.ms);}recordSeen(q.id);saveGame();}
+
+function renderQuestionText(){if(!active)return;const {category:c,question:q}=active;$('questionCategory').textContent=labelCategory(c);$('pointLabel').textContent=t('points');$('questionText').textContent=active.memoryPending?t('memoryNotice'):localized(q.question);$('answerText').textContent=localized(q.answer);}
+
+function renderMedia(q){const root=$('questionMedia');root.replaceChildren();root.hidden=false;$('reveal').disabled=false;const tag={image:'img',audio:'audio',video:'video'}[q.type];GameAudio.silence(tag==='audio'||tag==='video');if(!tag||!q.media)return;if(!Core.safeMedia(q.media,q.type)){root.append(el('p','',t('mediaError')));return;}const m=el(tag);m.onerror=()=>{if(m.isConnected)root.append(el('p','media-error',t('mediaError')))};if(tag==='img'){m.alt=localized(q.question);if(q.mechanic==='imageReveal'){m.hidden=true;root.append(button(t('showImage'),()=>{m.hidden=!m.hidden}))}}else{m.controls=true;m.preload='metadata';try{m.volume=prefs.volume/100}catch{}root.append(button(t('replay'),()=>{m.currentTime=0;m.play().catch(()=>{})}));}root.append(m);m.src=q.media;}
+
+function paintTimer(p){const unlimited=!timerSeconds;const color=unlimited?'#fff':p>=60?'#39ff88':p>=15?'#ffd447':'#ff354d';const points=$('questionPoints');const crack=unlimited||!prefs.cracking||p>=60?0:p>=15?(60-p)/45*.65:.65+(15-p)/15*.35;points.style.setProperty('--crack',String(crack));points.classList.toggle('critical',prefs.cracking&&!prefs.reduced&&!unlimited&&p>0&&p<15&&!active?.revealed);$('timerDisplay').style.setProperty('--timer-color',color);const seconds=active?.revealed?Math.ceil(p/100*(active.total||timerSeconds*1000)/1000):Math.ceil(safeTime()/1000);$('timerDisplay').textContent=unlimited?'∞':p<=0?t('timeUp'):seconds;$('timerTrack').hidden=unlimited||!prefs.progress||!!active?.memoryPending;$('timerFill').style.setProperty('--timer-color',color);$('timerFill').style.width=p+'%';}
+
+function startTimer(ms){stopTimer();remaining=100;if(!timerSeconds){paintTimer(100);return;}active.total=active.total||timerSeconds*1000;active.deadline=Date.now()+Math.max(0,ms===undefined?active.total:ms);const tick=()=>{if(!active||active.revealed){stopTimer();return;}const left=safeTime();remaining=Math.min(100,left/Math.max(1,active.total)*100);paintTimer(remaining);const sec=Math.ceil(left/1000);if(sec!==lastSecond){if(sec===0)GameAudio.cue('expiry');else if(sec<=5)GameAudio.cue('countdown');lastSecond=sec;saveGame();}if(!left)stopTimer()};tick();if(remaining>0)interval=setInterval(tick,100);}
+
+function reveal(){if(!active||active.revealed||$('reveal').disabled)return;if(isEstimate()&&!Core.closest(active.guesses.map((v,i)=>eligibleTeams().includes(i)?v:null),Core.numeric(active.question)).length){alert(t('noGuesses'));return;}active.frozenMs=safeTime();if(timerSeconds)remaining=Math.min(100,active.frozenMs/Math.max(1,active.total)*100);stopTimer();stopMedia();clearMemory();active.revealed=true;GameAudio.silence(false);paintTimer(remaining);$('answerArea').hidden=false;$('reveal').hidden=true;$('guessInputs').replaceChildren();renderAbilities();renderAwards();saveGame();}
+
+function renderAwards(){const root=$('awardButtons');root.replaceChildren();if(!active)return;let candidates=eligibleTeams();if(isEstimate()){const winners=Core.closest(active.guesses.map((v,i)=>candidates.includes(i)?v:null),Core.numeric(active.question));candidates=candidates.filter(i=>winners.includes(i));$('questionNotice').textContent=t('closestWinners')+': '+candidates.map(teamName).join(' & ');}candidates.forEach(i=>{const b=button(teamName(i),()=>award(i),'award-team');b.style.setProperty('--team-color',colors[i]);if(gameRules.individual&&teams[i].stats.players.length){const box=el('div','award-credit');box.append(b);const sel=el('select');sel.setAttribute('aria-label',`${t('awardPlayer')}: ${teamName(i)}`);const none=el('option','',t('nonePlayer'));none.value='-1';sel.append(none);teams[i].stats.players.forEach((p,j)=>{const o=el('option','',p.name);o.value=j;sel.append(o)});sel.value=String(active.credits[i]??(gameRules.rotate||teams[i].stats.randomPicked?teams[i].stats.playerIndex:-1));sel.onchange=()=>{active.credits[i]=Number(sel.value);saveGame()};box.append(sel);root.append(box)}else root.append(b)});$('nobody').hidden=roundKind==='tie';}
+
+function award(i){if(!active?.revealed||active.question.used||i>=0&&!eligibleTeams().includes(i))return;if(i>=0&&isEstimate()&&!Core.closest(active.guesses.map((v,j)=>eligibleTeams().includes(j)?v:null),Core.numeric(active.question)).includes(i))return;rememberUndo();const q=active.question,flags=active.flags||{},responder=respondingTeam(),kind=roundKind;let amount=actualValue(q);if(i>=0){const team=teams[i];if(i===turn&&flags.double)amount*=2;if(q.mystery)amount+=100;team.stats.correct++;team.stats.streak++;if(gameRules.streak&&team.stats.streak%3===0)amount+=100;team.score+=amount;animatedScore=i;if(gameRules.individual&&team.stats.players.length){const j=active.credits[i]??(gameRules.rotate||team.stats.randomPicked?team.stats.playerIndex:-1);if(team.stats.players[j]){team.stats.players[j].score+=amount;team.stats.players[j].correct++;}}GameAudio.cue('correct');}else GameAudio.cue('incorrect');if(i!==responder&&kind==='normal'){const loser=teams[responder];loser.stats.wrong++;loser.stats.streak=0;if(gameRules.negative&&!(responder===turn&&flags.shield))loser.score-=actualValue(q);}if(gameRules.rotate&&teams[turn].stats.players.length)teams[turn].stats.playerIndex=(teams[turn].stats.playerIndex+1)%teams[turn].stats.players.length;teams[turn].stats.randomPicked=false;q.used=true;recordSeen(q.id);active=null;turn=(turn+1)%teams.length;if(kind!=='normal'||gameCategories.every(c=>c.questions.every(q=>q.used))){endRound();return;}show('board');renderBoard();saveGame();}
+
+function renderResults(){const ranked=Core.ranks(teams),winners=ranked.filter(r=>r.score===ranked[0].score);$('resultTitle').textContent=t(winners.length>1?'tie':'winner');$('winnerName').textContent=winners.map(r=>teamName(r.i)).join(' & ');const root=$('finalScores');root.replaceChildren();ranked.forEach((r,j)=>{const row=el('div','result-row podium-'+Math.min(j+1,4));row.append(el('strong','',`${j+1}. ${teamName(r.i)}`),el('strong','',`${r.score} ${t('points')}`));root.append(row)});const stats=$('finalStats');stats.replaceChildren(el('h3','',t('stats')));ranked.forEach(r=>stats.append(el('p','',`${teamName(r.i)} · ${t('correctCount')}: ${teams[r.i].stats?.correct||0}`)));if(gameRules.individual){const players=teams.flatMap((x,i)=>(x.stats?.players||[]).map(p=>({...p,team:teamName(i)}))).sort((a,b)=>b.score-a.score);if(players.length){stats.append(el('h3','',t('mvp')+': '+players.filter(p=>p.score===players[0].score).map(p=>p.name).join(' & ')));players.forEach(p=>stats.append(el('p','',`${p.name} (${p.team}) · ${p.score}`)));}}if(winners.length>1&&!tieDone)stats.append(button(t('playTie'),()=>{saveLocal(KEYS.history,readArray(KEYS.history).filter(x=>x?.id!==currentId));historySaved=false;launchExtra('tie')},'gold'));$('undoFinal').disabled=!undoStack.length;}
+
+function modal(title, text, confirmText, action = null) {
+    $('modalTitle').textContent = title;
+    $('modalText').textContent = text;
+
+    $('modalConfirm').textContent = confirmText;
+    $('modalConfirm').className = action ? 'red' : 'gold';
+
+    $('modalCancel').hidden = !action;
+    $('modalCancel').textContent = t('cancel');
+
+    modalAction = action;
+
+    $('modal').showModal();
+}
+
+function exit(){++pendingFetch;const go=()=>{if(['board','question'].includes(screen))saveGame();active=null;show('home');};if(['board','question'].includes(screen)&&prefs.confirmExit)modal(t('exit'),t('saveExit'),t('exit'),go);else go();}
+
+$('play').onclick = () => {
+    selected=new Set();
+    $('timerSetting').value=String(prefs.defaultTimer);
+    show('setup');
+    renderSetup();
+};
+
+$('again').onclick = $('play').onclick;
+$('resume').onclick=resumeGame;
+$('undoFinal').onclick=undoAction;
+
+$('plus').onclick = () => {
+    if (teams.length < 8) {
+        teams.push({
+            name: '',
+            players: [''],
+            score: 0
+        });
+
+        renderSetup();
+    }
+};
+
+$('minus').onclick = () => {
+    if (teams.length > 2) {
+        const removed = teams.pop();
+
+        teams[teams.length - 1].players.push(
+            ...namedPlayers(removed)
+        );
+
+        renderSetup();
+    }
+};
+
+$('toPlayers').onclick = () => {
+    timerSeconds = Number($('timerSetting').value);
+
+    show('players');
+    renderPlayers();
+};
+
+$('backSetup').onclick = () => {
+    show('setup');
+    renderSetup();
+};
+
+$('shuffleAll').onclick = shuffleTeams;
+
+$('toCategories').onclick = loadCategories;
+
+$('backPlayers').onclick = () => {
+    show('players');
+    renderPlayers();
+};
+
+$('search').oninput = renderCategories;
+
+$('clear').onclick = () => {
+    selected.clear();
+    renderCategories();
+};
+
+$('randomOne').onclick = () => {
+    const pool = bank.filter(
+        c => !selected.has(c.id)
+    );
+
+    if (pool.length) {
+        selected.add(shuffle(pool)[0].id);
+        renderCategories();
+    }
+};
+
+$('randomAll').onclick = () => {
+    selected = new Set(
+        shuffle(bank)
+            .slice(0, 6)
+            .map(c => c.id)
+    );
+
+    renderCategories();
+};
+
+$('start').onclick = startGame;
+$('reveal').onclick = reveal;
+$('nobody').onclick = () => award(-1);
+$('exit').onclick = exit;
+
+$('rules').onclick = () => {
+    modal(
+        t('rules'),
+        t('instructions'),
+        t('close')
+    );
+};
+
+$('modalCancel').onclick = () => {
+    $('modal').close();
+};
+
+$('modalConfirm').onclick = () => {
+    const fn = modalAction;
+
+    $('modal').close();
+
+    modalAction = null;
+
+    fn?.();
+};
+
+$('language').onclick = () => {
+    language = language === 'en' ? 'ar' : 'en';
+
+    try {
+        localStorage.setItem(
+            'jeoBROdey-language',
+            language
+        );
+    } catch (e) {}
+
+    applyLanguage();
+};
+
+$('fullscreen').onclick = async () => {
+    try {
+        if (document.fullscreenElement) {
+            await document.exitFullscreen();
+        } else if (
+            document.documentElement.requestFullscreen
+        ) {
+            await document.documentElement.requestFullscreen();
+        }
+    } catch (e) {
+        console.warn('Fullscreen unavailable', e);
+    }
+};
+
+applyLanguage();
+applyPreferences();
+updateResume();
+window.addEventListener('pagehide',saveGame);
+if('serviceWorker' in navigator && location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('Offline setup failed',e));
