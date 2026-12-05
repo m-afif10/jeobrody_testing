@@ -475,3 +475,37 @@ body[data-contrast=true] .board-heading{color:var(--contrast-text)}
 .settings-switch:not(:checked)::after{background:var(--switch-knob)}
 .theme-choice[aria-pressed=true]{outline-color:var(--gold)}
 .theme-form .theme-demo h4{color:var(--accent-bg)}
+
+/* 3.4 — compact power configuration and explicit selection state */
+.power-rule-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:12px}
+.power-rule-grid .power-rule{margin:0;padding:10px;min-width:0;display:flex;flex-direction:column;gap:6px}
+.power-rule-grid .settings-row{margin:0;gap:5px;align-items:center;flex-wrap:wrap}
+.power-rule-grid .setting-label{min-width:0;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.power-rule-grid label{font-size:13px;margin:0;overflow-wrap:anywhere}
+.power-rule-grid .settings-switch{margin-inline-start:auto}
+.power-rule-uses{display:flex;align-items:center;justify-content:space-between;gap:5px;border-top:1px solid var(--border);padding-top:6px;margin-top:auto}
+.power-rule-uses label{font-size:11px;color:var(--panel-text)}
+.power-rule-uses select{width:55px;min-width:45px;margin:0;padding:5px}
+#powerPickContent .power-team-name{font-size:clamp(27px,4vw,44px);font-weight:900;text-shadow:0 0 18px color-mix(in srgb,var(--team-color) 30%,transparent)}
+.power-grid .power-card{position:relative;overflow:visible;padding-top:26px}
+.power-selection-mark{position:absolute;inset-block-start:8px;inset-inline-end:8px;width:23px;height:23px;display:grid;place-items:center;border:1px solid var(--power-color);border-radius:50%;font-weight:900;color:var(--power-ink);background:var(--surface)}
+.power-grid .power-card.picked{background:color-mix(in srgb,var(--power-color) 30%,var(--panel));outline:3px solid var(--power-color);box-shadow:inset 0 0 0 4px var(--power-color),0 0 15px color-mix(in srgb,var(--power-color) 25%,transparent);color:var(--panel-text)}
+.power-grid .power-card.picked .power-selection-mark{background:var(--power-color);color:#111;border-color:var(--power-color)}
+.answering-team{display:flex;align-items:center;justify-content:center;gap:8px 12px;flex-wrap:wrap;margin:20px 0 14px}
+.answering-label{font-size:14px;font-weight:700;color:var(--muted)}
+.answering-name{font-weight:900;color:var(--team-ink);border:1px solid var(--team-color);background:var(--panel);border-radius:999px;padding:6px 16px;font-size:clamp(17px,3vw,25px);box-shadow:0 0 14px color-mix(in srgb,var(--team-color) 22%,transparent);overflow-wrap:anywhere;max-width:100%}
+#questionReady{min-height:260px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px}
+#questionCountdown{font-size:clamp(46px,11vw,112px);font-weight:900;letter-spacing:.025em;color:var(--gold);line-height:1.15;min-height:1.25em;display:grid;place-items:center}
+#questionCountdown.countdown-digit{color:var(--accent-bg)}
+#questionCountdown.countdown-go{color:var(--success);text-shadow:0 0 20px color-mix(in srgb,var(--success) 45%,transparent)}
+.countdown-pop{animation:countdownPop .45s cubic-bezier(.17,.8,.3,1) both}
+@keyframes countdownPop{0%{transform:scale(.84);opacity:.65}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1);opacity:1}}
+#readyPrompt{color:var(--panel-text);font-size:18px;margin:8px 0}
+#questionLive.expired{border-radius:16px;box-shadow:0 0 0 2px #d42c48;animation:timeEnded .8s ease-out both}
+#questionLive.expired #timerDisplay{color:#ff435c}
+@keyframes timeEnded{0%{box-shadow:0 0 0 5px #d42c48,0 0 45px #d42c4880;background:#d42c482a}100%{box-shadow:0 0 0 2px #d42c48;background:transparent}}
+button.neutral,#nobody{background:#566171;color:#fff;border:1px solid #8793a4;box-shadow:none}
+button.neutral:hover,#nobody:hover{background:#657286}
+body[data-reduced=true] .countdown-pop,body[data-reduced=true] #questionLive.expired{animation:none!important}
+@media(prefers-reduced-motion:reduce){.countdown-pop,#questionLive.expired{animation:none!important}}
+@media(max-width:600px){.power-rule-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.power-rule-grid .power-rule{padding:8px}.power-rule-grid label{font-size:12px}#questionReady{min-height:230px}.answering-team{margin-top:12px}}
