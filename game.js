@@ -166,7 +166,7 @@ function applyPreferences(){
  Theme.apply(prefs);
  for(const [k,v] of Object.entries({width:prefs.width+'px',gap:prefs.gap+'px',point:prefs.pointSize+'px',question:prefs.questionSize+'px',glow:String(prefs.glow/100)}))r.style.setProperty('--user-'+k,v);
  for(const [k,v] of Object.entries({style:prefs.style,focus:prefs.focus,contrast:prefs.contrast,reduced:prefs.reduced,rosters:prefs.rosters,turn:rule('turnIndicator'),theme:prefs.theme,tv:prefs.tv}))b.dataset[k]=String(v);
- prefs.colors.forEach((v,i)=>colors[i]=v);GameAudio.configure(prefs);$('questionMedia').querySelectorAll('audio,video').forEach(m=>{try{m.volume=prefs.volume/100}catch{}});settingsSave();
+ (inGame()?gameRules.colors:prefs.colors).forEach((v,i)=>colors[i]=v);GameAudio.configure(prefs);$('questionMedia').querySelectorAll('audio,video').forEach(m=>{try{m.volume=prefs.volume/100}catch{}});settingsSave();
 }
 function refreshUI(){applyPreferences();if(screen==='setup')renderSetup();if(screen==='players')renderPlayers();if(screen==='categories')renderCategories();if(screen==='powerPick')renderPowerPick();if(screen==='board')renderBoard();if(screen==='question'&&active){renderQuestionText();paintTimer(remaining);if(active.revealed)renderAwards();else renderAbilities();}if(screen==='results')renderResults();updateResume();}
 function updateResume(){const x=Core.get(KEYS.save,null);$('resume').hidden=!x||x.version!==3;}
@@ -259,7 +259,7 @@ function stopMedia() {
 
 function show(id) {
  if(id!=='question'){cancelIntro();stopTimer();stopMedia();clearMemory();$('questionMedia').replaceChildren();GameAudio.silence(false);GameAudio.setPhase('background');}
- document.querySelectorAll('.screen').forEach(s=>s.hidden=s.id!==id);screen=id;document.body.dataset.screen=id;$('homeTools').hidden=id!=='home';document.body.dataset.turn=String(rule('turnIndicator'));$('exit').hidden=id==='home';if(id==='home')updateResume();if(id!=='results'){clearTimeout(celebrationTimer);document.querySelector('.confetti-layer')?.remove();}window.scrollTo(0,0);
+ document.querySelectorAll('.screen').forEach(s=>s.hidden=s.id!==id);screen=id;(inGame()?gameRules.colors:prefs.colors).forEach((v,i)=>colors[i]=v);document.body.dataset.screen=id;$('homeTools').hidden=id!=='home';document.body.dataset.turn=String(rule('turnIndicator'));$('exit').hidden=id==='home';if(id==='home')updateResume();if(id!=='results'){clearTimeout(celebrationTimer);document.querySelector('.confetti-layer')?.remove();}window.scrollTo(0,0);
 }
 
 function applyLanguage() {
@@ -271,7 +271,7 @@ function applyLanguage() {
     });
     const brandName=brand.join('');
     document.title=brandName;
-    $('versionLabel').textContent=brandName+' • 3.4';
+    $('versionLabel').textContent=brandName+' • 3.5';
     for(const [id,tip,en,ar] of [['rules','rulesTip','How to play','طريقة اللعب'],['editorBtn','editorTip','Question editor','محرر الأسئلة']]){
         const label=bi(en,ar);$(id).setAttribute('aria-label',label);$(tip).textContent=label;
     }
@@ -319,12 +319,12 @@ function renderSetup() {
         input.style.borderColor = colors[i];
         input.oninput = () => team.name = input.value;
 
-        const card=el('div','setup-team');Theme.mark(card,'team',colors[i]);const logo=el('select');const symbols=['','🦁','🐺','🦅','🐉','⚡','🔥','👑','💎','🛡️','🚀','⚽','🎯','🐯','⭐','🏆','🐬','🤖'];if(team.logo&&!symbols.includes(team.logo))symbols.push(team.logo);symbols.forEach(v=>{const o=el('option','',v||bi('None','بدون رمز'));o.value=v;logo.append(o)});logo.value=team.logo||'';logo.setAttribute('aria-label',bi('Team symbol (optional)','رمز الفريق (اختياري)'));logo.onchange=()=>team.logo=logo.value;card.append(el('label','',`${t('team')} ${i+1}`),input,el('label','',bi('Team symbol (optional)','رمز الفريق (اختياري)')),logo);$('teamInputs').append(card);
+        const card=el('div','setup-team');Theme.mark(card,'team',colors[i]);const logo=el('select');const symbols=['','🦁','🐺','🦅','🐉','⚡','🔥','👑','💎','🛡️','🚀','⚽','🎯','🐯','⭐','🏆','🐬','🤖'];if(team.logo&&!symbols.includes(team.logo))symbols.push(team.logo);symbols.forEach(v=>{const o=el('option','',v||bi('None','بدون رمز'));o.value=v;logo.append(o)});logo.value=team.logo||'';logo.setAttribute('aria-label',bi('Team symbol (optional)','رمز الفريق (اختياري)'));logo.onchange=()=>team.logo=logo.value;const heading=el('div','team-setup-heading');heading.append(el('label','',`${t('team')} ${i+1}`),TeamTools.colorButton(i,card,input));card.append(heading,input,el('label','',bi('Team symbol (optional)','رمز الفريق (اختياري)')),logo);$('teamInputs').append(card);
     });
     const m=$('modeSetup');m.replaceChildren(el('label','',t('mode')));const sel=el('select');sel.setAttribute('aria-label',t('mode'));Core.modes.forEach(k=>{const o=el('option','',t(k));o.value=k;sel.append(o)});sel.value=prefs.mode;sel.onchange=()=>{prefs.mode=sel.value;settingsSave();renderSetup()};m.append(sel,el('small','',t('modeHelp')));
     if(prefs.mode==='custom'){const n=el('input');n.type='number';n.min=1;n.max=10;n.value=prefs.perTier;n.setAttribute('aria-label',t('questionsPerTier'));n.onchange=()=>{prefs.perTier=Math.min(10,Math.max(1,Math.round(Number(n.value)||2)));n.value=prefs.perTier;settingsSave()};m.append(el('label','',t('questionsPerTier')),n);}
     if(typeof SettingsUI!=='undefined')SettingsUI.renderSetupRules();
-    $('presetControls').replaceChildren(button(t('presetSave'),()=>{saveLocal(KEYS.preset,teams.map(initTeam));alert(t('presetSaved'))}),button(t('presetLoad'),()=>{const x=Core.get(KEYS.preset,null);if(!Array.isArray(x)||x.length<2||x.length>8){alert(t('presetMissing'));return;}if(!x.every(v=>v&&typeof v==='object')){alert(t('presetMissing'));return;}teams=x.map(initTeam);renderSetup()}));
+    $('presetControls').replaceChildren(button(bi('Team presets','قوالب الفرق'),()=>TeamTools.manager()));
 }
 
 function renderPlayers() {
@@ -471,7 +471,7 @@ function renderCategories() {
     $('randomAll').disabled = !bank.length;
 }
 
-function startGame(){if(!selected.size)return;if(Core.get(KEYS.save,null)&&!confirm(t('discardSave')))return;gameRules=Core.clone(prefs);if(gameRules.mode==='chaos'){gameRules.mystery=true;gameRules.streak=true;}if(gameRules.mode==='rapid')timerSeconds=15;else timerSeconds=Number($('timerSetting').value);normalizePicks();teams=teams.map((team,i)=>({...initTeam(team),powers:[...powerPicks[i]]}));teams.forEach(newStats);turn=gameRules.randomStart?Math.floor(Math.random()*teams.length):0;active=null;undoStack=[];roundKind='normal';extraCategory=null;finalDone=false;tieDone=false;currentId=String(Date.now())+'-'+(++gameSeq);startedAt=Date.now();historySaved=false;const seen=readArray(KEYS.seen);gameCategories=bank.filter(c=>selected.has(c.id)).map(c=>({...c,questions:Core.choose(c,gameCount(),seen,gameRules.questionHistory&&gameRules.avoidRepeats).map(q=>({...q,value:gameRules.mode==='custom'?gameRules.values[Core.tiers.indexOf(q.points)]:q.points,mystery:gameRules.mystery&&Math.random()<.15}))}));if(!gameCategories.length)return;Core.remove(KEYS.save);introduceBoard=true;show('board');renderBoard();saveGame();}
+function startGame(confirmed=false){if(!selected.size)return;if(Core.get(KEYS.save,null)&&confirmed!==true){TeamTools.confirmDelete(bi('Replace unfinished game?','استبدال اللعبة غير المكتملة؟'),t('discardSave'),()=>startGame(true));return;}gameRules=Core.clone(prefs);if(gameRules.mode==='chaos'){gameRules.mystery=true;gameRules.streak=true;}if(gameRules.mode==='rapid')timerSeconds=15;else timerSeconds=Number($('timerSetting').value);normalizePicks();teams=teams.map((team,i)=>({...initTeam(team),powers:[...powerPicks[i]]}));teams.forEach(newStats);turn=gameRules.randomStart?Math.floor(Math.random()*teams.length):0;active=null;undoStack=[];roundKind='normal';extraCategory=null;finalDone=false;tieDone=false;currentId=String(Date.now())+'-'+(++gameSeq);startedAt=Date.now();historySaved=false;const seen=readArray(KEYS.seen);gameCategories=bank.filter(c=>selected.has(c.id)).map(c=>({...c,questions:Core.choose(c,gameCount(),seen,gameRules.questionHistory&&gameRules.avoidRepeats).map(q=>({...q,value:gameRules.mode==='custom'?gameRules.values[Core.tiers.indexOf(q.points)]:q.points,mystery:gameRules.mystery&&Math.random()<.15}))}));if(!gameCategories.length)return;Core.remove(KEYS.save);introduceBoard=true;show('board');renderBoard();saveGame();}
 
 function scoreCard(i){const unit=el('div','score-unit');const card=el('div','team-card'+(i===turn?' current':''));Theme.mark(card,'team',colors[i]);card.append(el('strong','',`${teams[i].logo||''} ${teamName(i)}`.trim()),el('span','team-score'+(animatedScore===i?' score-changed':''),teams[i].score));if((gameRules.rotate||teams[i].stats?.randomPicked)&&playerName(i))card.append(el('small','',`${t('activePlayer')}: ${playerName(i)}`));if(gameRules.abilities){const inv=el('div','power-inventory');for(const k of gameRules.enabledAbilities){if(!(teams[i].powers?.includes(k)||teams[i].uses?.[k]>0))continue;const chip=powerStyle(el('span','power-chip',`${POWER_META[k][0]} ${teams[i].uses?.[k]||0}`),k);chip.title=t(k);inv.append(chip)}card.append(inv)}card.append(button('±',()=>adjustScore(i),'score-adjust'));unit.append(card);return unit;}
 
@@ -543,7 +543,7 @@ function exit(){++pendingFetch;const go=()=>{if(['board','question'].includes(sc
 
 $('play').onclick = () => {
     // A stale settings script must not make the Play button fail silently.
-    if (typeof SettingsUI === 'undefined' || typeof SettingsUI.startSetup !== 'function' || typeof SettingsUI.renderSetupRules !== 'function') {
+    if (typeof SettingsUI === 'undefined' || typeof SettingsUI.startSetup !== 'function' || typeof SettingsUI.renderSetupRules !== 'function' || typeof TeamTools === 'undefined') {
         alert(bi('Game files are out of date. Install the matching update and reload the page.', 'ملفات اللعبة غير محدثة. ثبّت التحديث المتوافق وأعد تحميل الصفحة.'));
         return;
     }
@@ -593,6 +593,8 @@ $('backSetup').onclick = () => {
     renderSetup();
 };
 
+dictionary.en.teamPresets='Team presets';dictionary.ar.teamPresets='قوالب الفرق';
+$('playerPresets').onclick=()=>TeamTools.manager();
 $('shuffleAll').onclick = shuffleTeams;
 
 $('toCategories').onclick = beginPowerPick;
@@ -690,4 +692,4 @@ applyLanguage();
 applyPreferences();
 updateResume();
 window.addEventListener('pagehide',saveGame);
-if('serviceWorker' in navigator && location.protocol!=='file:')navigator.serviceWorker.register('./sw.js?v=3.4').catch(e=>console.warn('Offline setup failed',e));
+if('serviceWorker' in navigator && location.protocol!=='file:')navigator.serviceWorker.register('./sw.js?v=3.5').catch(e=>console.warn('Offline setup failed',e));
