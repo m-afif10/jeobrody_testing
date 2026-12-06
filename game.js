@@ -276,7 +276,7 @@ function applyLanguage() {
     });
     const brandName=brand.join('');
     document.title=brandName;
-    $('versionLabel').textContent=brandName+' • 3.6';
+    $('versionLabel').textContent=brandName+' • 3.6.1';
     for(const [id,tip,en,ar] of [['rules','rulesTip','How to play','طريقة اللعب'],['editorBtn','editorTip','Question editor','محرر الأسئلة']]){
         const label=bi(en,ar);$(id).setAttribute('aria-label',label);$(tip).textContent=label;
     }
@@ -367,6 +367,20 @@ function renderPlayers() {
                 count.textContent =
                     `${namedPlayers(team).length} · ${t('players')}`;
             };
+
+            // Enter moves down within this team. Do not interrupt IME composition.
+            input.addEventListener('keydown', event => {
+                if (event.key !== 'Enter' || event.isComposing || event.keyCode === 229 || event.repeat) return;
+                event.preventDefault();
+                const next = box.querySelectorAll('.player-row input')[j + 1];
+                if (next) {
+                    next.focus();
+                } else if (input.value.trim()) {
+                    team.players.push('');
+                    renderPlayers();
+                    root.children[i].querySelectorAll('.player-row input')[j + 1]?.focus();
+                }
+            });
 
             const remove = button('×', () => {
                 team.players.splice(j, 1);
@@ -665,4 +679,4 @@ applyLanguage();
 applyPreferences();
 updateResume();
 window.addEventListener('pagehide',saveGame);
-if('serviceWorker' in navigator && location.protocol!=='file:')navigator.serviceWorker.register('./sw.js?v=3.6').catch(e=>console.warn('Offline setup failed',e));
+if('serviceWorker' in navigator && location.protocol!=='file:')navigator.serviceWorker.register('./sw.js?v=3.6.1').catch(e=>console.warn('Offline setup failed',e));
