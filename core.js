@@ -5,7 +5,7 @@ const Core = (() => {
     const modes = ['classic','quick','chaos','rapid','custom'];
     const abilities = ['double','shield','extra','second','steal','skip','hint','challenge','lock'];
     const colors = ['#4d91ff','#ff6666','#4bd69b','#ffc947','#ad83ff','#ff81c2','#38cbd6','#ff9857'];
-    const defaults = {style:'colored',width:145,gap:12,pointSize:30,questionSize:36,glow:70,focus:false,contrast:false,emoji:true,rosters:true,reduced:false,theme:'blue',customThemes:[],tv:true,colors:[...colors],cracking:true,progress:true,turnIndicator:true,confirmExit:true,negative:false,randomStart:false,defaultTimer:30,mode:'classic',perTier:2,values:[200,400,600],abilities:false,abilityLimit:1,powerCount:3,powerUses:{},units:'px',musicVolume:80,effectsVolume:80,countdownVolume:80,enabledAbilities:[...abilities],streak:false,mystery:false,final:false,individual:false,rotate:false,volume:50,sfx:true,click:true,music:true,countdown:true,questionMusic:true,questionVolume:75,musicTrack:"detective",correct:true,incorrect:true,victory:true,expiry:true,autoSave:true,questionHistory:true,avoidRepeats:true};
+    const defaults = {style:'colored',autoFit:true,shortcuts:true,confirmAbility:false,countdownStyle:'racing',questionTrack:'chase',width:145,gap:12,pointSize:30,questionSize:36,glow:70,focus:false,contrast:false,emoji:true,rosters:true,reduced:false,theme:'blue',customThemes:[],tv:true,colors:[...colors],cracking:true,progress:true,turnIndicator:true,confirmExit:true,negative:false,randomStart:false,defaultTimer:30,mode:'classic',perTier:2,values:[200,400,600],abilities:false,abilityLimit:1,powerCount:3,powerUses:{},units:'px',musicVolume:80,effectsVolume:80,countdownVolume:80,enabledAbilities:[...abilities],streak:false,mystery:false,final:false,individual:false,rotate:false,volume:50,sfx:true,click:true,music:true,countdown:true,questionMusic:true,questionVolume:75,musicTrack:"detective",correct:true,incorrect:true,victory:true,expiry:true,autoSave:true,questionHistory:true,avoidRepeats:true};
     const clone = v => JSON.parse(JSON.stringify(v));
     const clamp=(v,min,max,d)=>Number.isFinite(Number(v))?Math.min(max,Math.max(min,Number(v))):d;
     function prefs(raw={}) {
@@ -17,6 +17,8 @@ const Core = (() => {
         if(Array.isArray(raw.customThemes)){const ids=new Set();p.customThemes=raw.customThemes.filter(x=>x&&typeof x.id==='string'&&/^custom-[a-z0-9-]{1,64}$/.test(x.id)&&typeof x.name==='string'&&x.name.trim()&&['bg','panel','button','accent','text'].every(k=>typeof x[k]==='string'&&/^#[0-9a-f]{6}$/i.test(x[k]))&&!ids.has(x.id)&&ids.add(x.id)).slice(0,50).map(x=>({id:x.id,name:x.name.trim().slice(0,48),...Object.fromEntries(['bg','panel','button','accent','text'].map(k=>[k,x[k].toLowerCase()]))}));}
         if(presetIds.includes(raw.theme)||p.customThemes.some(x=>x.id===raw.theme))p.theme=raw.theme;
         if(['detective','undercover','cafe','studio','orbit','groove','desert','arcade','lounge','stage','ode','twinkle','jacques','mary','shuffle'].includes(raw.musicTrack))p.musicTrack=raw.musicTrack;
+        if(['racing','classic','minimal'].includes(raw.countdownStyle))p.countdownStyle=raw.countdownStyle;
+        if(['chase','final','pulse','show'].includes(raw.questionTrack))p.questionTrack=raw.questionTrack;
         if(modes.includes(raw.mode))p.mode=raw.mode;
         if([0,15,30,45,60,90].includes(raw.defaultTimer))p.defaultTimer=raw.defaultTimer;
         if(Array.isArray(raw.colors))p.colors=colors.map((c,i)=>/^#[0-9a-f]{6}$/i.test(raw.colors[i]||'')?raw.colors[i]:c);
